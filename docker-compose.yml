@@ -1,0 +1,28 @@
+# version: '3.7' # Obsolete in Docker Compose V2
+#一時的にport指定を3300に変更
+services:
+    redmine:
+        build: ./docker/redmine
+        container_name: redmine-app
+        restart: always
+        ports:
+            - 3000:3000
+        volumes:
+            - ./docker/redmine/plugins:/usr/src/redmine/plugins
+            - ./docker/redmine/themes:/usr/src/redmine/public/themes
+            - ./docker/redmine/config/configuration.yml:/usr/src/redmine/config/configuration.yml
+            - /project/fm-ptn-analysis.git:/project/fm-ptn-analysis.git:ro
+        environment:
+            REDMINE_DB_MYSQL: redmine-db
+            REDMINE_DB_PASSWORD: redmine
+
+    redmine-db:
+        build: ./docker/db
+        container_name: redmine-db
+        restart: always
+        environment:
+            MYSQL_ROOT_PASSWORD: redmine
+            MYSQL_DATABASE: redmine
+        volumes:
+            - ./docker/db/data:/var/lib/mysql
+        command: mariadbd --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
